@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 export interface ArtifactData {
   url: string;
@@ -31,27 +31,105 @@ function formatBytes(bytes: number): string {
   return `${(kb / 1024).toFixed(2)} MB`;
 }
 
+function ShareIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <polyline points="16 6 12 2 8 6" />
+      <line x1="12" y1="2" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+const emptySubscribe = () => () => {};
+const getCanShare = () =>
+  typeof navigator !== "undefined" && typeof navigator.share === "function";
+
 export function ConversionResults({ result, onReset }: ConversionResultsProps) {
-  const [showTip, setShowTip] = useState(false);
+  const canShare = useSyncExternalStore(
+    emptySubscribe,
+    getCanShare,
+    () => false
+  );
+  const [shareError, setShareError] = useState<string | null>(null);
+
+  async function handleShare(artifact: ArtifactData, title: string) {
+    setShareError(null);
+    if (!navigator.share) return;
+
+    const absoluteUrl = new URL(
+      artifact.url,
+      window.location.origin
+    ).toString();
+
+    try {
+      const response = await fetch(artifact.url);
+      const blob = await response.blob();
+      const file = new File([blob], artifact.filename, {
+        type: blob.type || "application/octet-stream",
+      });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title,
+          files: [file],
+        });
+        return;
+      }
+
+      await navigator.share({
+        title,
+        url: absoluteUrl,
+      });
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+      setShareError("Could not open share sheet. Use Download instead.");
+    }
+  }
 
   return (
     <section
       aria-label="Conversion results"
-      className="mt-8 space-y-6 animate-in fade-in duration-300"
+      className="mt-8 space-y-5 animate-in fade-in duration-300"
     >
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {/* WhatsApp Animated Sticker Card */}
-        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                WhatsApp Sticker
-              </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      {shareError && (
+        <p
+          role="status"
+          className="text-center text-xs text-amber-600 dark:text-amber-400"
+        >
+          {shareError}
+        </p>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {/* 1. WhatsApp Animated Sticker (.webp) Card */}
+        <div className="flex flex-col rounded-2xl border border-emerald-500/30 bg-white p-5 shadow-sm ring-1 ring-emerald-500/10 dark:border-emerald-500/30 dark:bg-zinc-900/90">
+          <div className="mb-3 flex min-h-[3.25rem] items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                  WhatsApp Sticker
+                </h2>
+                <span className="whitespace-nowrap shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                  WhatsApp Ready
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 Animated WebP • Transparent padding
               </p>
             </div>
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/30">
+            <span className="whitespace-nowrap shrink-0 inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/30">
               ≤ 500 KB ✓
             </span>
           </div>
@@ -74,6 +152,13 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
             />
           </div>
 
+          <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-300">
+            <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+              Best for:
+            </span>{" "}
+            Import into WhatsApp Stickers
+          </p>
+
           <div className="mb-4 flex flex-wrap gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
             <span className="rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">
               {result.sticker.width}×{result.sticker.height}
@@ -88,60 +173,51 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
             )}
           </div>
 
-          <a
-            href={result.sticker.url}
-            download={result.sticker.filename}
-            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
-          >
-            Download .webp
-          </a>
-
-          <div className="mt-3">
-            <button
-              type="button"
-              onClick={() => setShowTip((v) => !v)}
-              className="text-xs font-medium text-zinc-500 underline-offset-2 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-zinc-200"
-              aria-expanded={showTip}
+          <div className="mt-auto flex items-center gap-2">
+            <a
+              href={result.sticker.url}
+              download={result.sticker.filename}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
-              {showTip ? "Hide import tip" : "How to import into WhatsApp?"}
-            </button>
-            {showTip && (
-              <div className="mt-2 space-y-1.5 rounded-lg bg-zinc-50 p-3 text-xs leading-relaxed text-zinc-600 dark:bg-zinc-800/70 dark:text-zinc-300">
-                <p>
-                  <strong>Android:</strong> Open the downloaded{" "}
-                  <code>.webp</code> in a sticker-pack app (e.g.,{" "}
-                  <em>Sticker Maker</em> or <em>Personal Stickers</em>) and tap{" "}
-                  <strong>Add to WhatsApp</strong>.
-                </p>
-                <p>
-                  <strong>iPhone (iOS):</strong> Save the <code>.webp</code> to{" "}
-                  <strong>Files</strong>, import it into{" "}
-                  <em>Sticker Maker Studio</em>, and tap{" "}
-                  <strong>Add to WhatsApp</strong>.
-                </p>
-                <p>
-                  <strong>Desktop / Easiest mobile sync:</strong> Drag the{" "}
-                  <code>.webp</code> into any WhatsApp Web/Desktop chat (such as
-                  &ldquo;Message Yourself&rdquo;), then tap{" "}
-                  <strong>Add to Favorites</strong> on your phone.
-                </p>
-              </div>
+              Download Sticker (.webp)
+            </a>
+            {canShare && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleShare(result.sticker, "GIFSnap WhatsApp Sticker")
+                }
+                aria-label="Share WhatsApp Sticker"
+                title="Share Sticker"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                <ShareIcon />
+              </button>
             )}
+          </div>
+
+          <div className="mt-3 flex justify-start">
+            <a
+              href="#whatsapp-guide"
+              className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/40 hover:text-emerald-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:text-emerald-300"
+            >
+              How to import into WhatsApp? →
+            </a>
           </div>
         </div>
 
-        {/* WhatsApp GIF (MP4) Card */}
-        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
+        {/* 2. WhatsApp GIF (MP4) Card */}
+        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+          <div className="mb-3 flex min-h-[3.25rem] items-start justify-between gap-2">
+            <div className="min-w-0">
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
                 WhatsApp GIF
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 Muted H.264 MP4 • Fast-start loop
               </p>
             </div>
-            <span className="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            <span className="whitespace-nowrap shrink-0 inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
               MP4
             </span>
           </div>
@@ -158,6 +234,13 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
             />
           </div>
 
+          <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-300">
+            <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+              Best for:
+            </span>{" "}
+            Send as a crisp looping video/GIF in chat
+          </p>
+
           <div className="mb-4 flex flex-wrap gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
             <span className="rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">
               {result.gif.width}×{result.gif.height}
@@ -172,28 +255,41 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
             )}
           </div>
 
-          <a
-            href={result.gif.url}
-            download={result.gif.filename}
-            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            Download .mp4
-          </a>
+          <div className="mt-auto flex items-center gap-2">
+            <a
+              href={result.gif.url}
+              download={result.gif.filename}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+            >
+              Download MP4
+            </a>
+            {canShare && (
+              <button
+                type="button"
+                onClick={() => handleShare(result.gif, "GIFSnap WhatsApp GIF")}
+                aria-label="Share WhatsApp MP4"
+                title="Share MP4"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                <ShareIcon />
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* True Animated GIF (.gif) Card */}
+        {/* 3. True Animated GIF (.gif) Card */}
         {result.gifImage && (
-          <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <div>
+          <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+            <div className="mb-3 flex min-h-[3.25rem] items-start justify-between gap-2">
+              <div className="min-w-0">
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
                   Animated GIF
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Standard .gif • For X / Discord / Web
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  Universal .gif • Palette optimized
                 </p>
               </div>
-              <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30">
+              <span className="whitespace-nowrap shrink-0 inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 GIF
               </span>
             </div>
@@ -206,6 +302,13 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
                 className="max-h-full max-w-full rounded-lg object-contain"
               />
             </div>
+
+            <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-300">
+              <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+                Best for:
+              </span>{" "}
+              Upload to Discord, Slack, X replies, or web
+            </p>
 
             <div className="mb-4 flex flex-wrap gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
               <span className="rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">
@@ -221,18 +324,33 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
               )}
             </div>
 
-            <a
-              href={result.gifImage.url}
-              download={result.gifImage.filename}
-              className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-            >
-              Download .gif
-            </a>
+            <div className="mt-auto flex items-center gap-2">
+              <a
+                href={result.gifImage.url}
+                download={result.gifImage.filename}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+              >
+                Download GIF
+              </a>
+              {canShare && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleShare(result.gifImage!, "GIFSnap Animated GIF")
+                  }
+                  aria-label="Share Animated GIF"
+                  title="Share GIF"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                  <ShareIcon />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center pt-1">
         <button
           type="button"
           onClick={onReset}

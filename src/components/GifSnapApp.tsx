@@ -8,6 +8,8 @@ interface GifSnapAppProps {
   turnstileSiteKey: string | null;
 }
 
+const SAMPLE_TWEET_URL = "https://x.com/angeljames/status/2125209354706321427";
+
 const ALLOWED_HOSTS = new Set([
   "twitter.com",
   "x.com",
@@ -65,9 +67,9 @@ function getFriendlyErrorMessage(code: string, fallback: string): string {
 }
 
 const PROGRESS_STAGES = [
-  "Fetching tweet media…",
-  "Optimizing WhatsApp sticker & GIF…",
-  "Validating 512×512 WebP compliance…",
+  "Fetching post media",
+  "Encoding WebP, MP4 & GIF",
+  "Validating WhatsApp specs",
 ];
 
 export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
@@ -97,7 +99,7 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
       setStageIndex((prev) =>
         prev < PROGRESS_STAGES.length - 1 ? prev + 1 : prev
       );
-    }, 3200);
+    }, 3000);
 
     return () => clearInterval(timer);
   }, [isSubmitting]);
@@ -117,6 +119,12 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
     } catch {
       setPasteNotice("Clipboard permission denied — paste with Ctrl+V / ⌘V.");
     }
+  }
+
+  function handleFillSample() {
+    setUrl(SAMPLE_TWEET_URL);
+    setError(null);
+    setPasteNotice(null);
   }
 
   function handleReset() {
@@ -181,26 +189,36 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      <header className="mb-8 text-center">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+    <section
+      aria-label="GIFSnap Converter"
+      className="mx-auto w-full max-w-5xl px-4 pb-12 pt-10 sm:px-6 sm:pt-16"
+    >
+      <div className="mx-auto max-w-2xl text-center">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
           <span>No signup required</span>
           <span aria-hidden="true">•</span>
           <span>512×512 ≤ 500 KB</span>
+          <span aria-hidden="true">•</span>
+          <span>WebP + MP4 + GIF</span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
-          GIFSnap
-        </h1>
-        <p className="mt-2 text-sm text-zinc-600 sm:text-base dark:text-zinc-400">
-          Turn any public Twitter/X GIF or short video (≤ 60s) into a
-          WhatsApp-ready animated sticker and looped MP4.
-        </p>
-      </header>
 
-      <main>
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
+          Turn X / Twitter GIFs into{" "}
+          <span className="text-emerald-600 dark:text-emerald-400">
+            WhatsApp Stickers
+          </span>
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+          Paste any public X/Twitter GIF or short video (≤ 60s) to get a
+          WhatsApp-compliant animated sticker, a looping chat MP4, and a
+          standard GIF.
+        </p>
+      </div>
+
+      <div className="mx-auto mt-8 max-w-3xl">
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900"
+          className="rounded-2xl border border-zinc-200/90 bg-white/90 p-4 shadow-lg shadow-zinc-900/5 backdrop-blur sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/80 dark:shadow-black/30"
         >
           <label
             htmlFor="tweet-url"
@@ -224,10 +242,10 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
                 }}
                 disabled={isSubmitting}
                 aria-invalid={Boolean(clientValidationError)}
-                className="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3.5 py-2.5 pr-20 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:bg-zinc-900"
+                className="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3.5 py-3 pr-24 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:bg-zinc-900"
               />
               <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
-                {url ? (
+                {url && (
                   <button
                     type="button"
                     onClick={() => {
@@ -239,39 +257,48 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
                   >
                     Clear
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handlePaste}
-                    disabled={isSubmitting}
-                    className="rounded-lg bg-zinc-200/70 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                  >
-                    Paste
-                  </button>
                 )}
+                <button
+                  type="button"
+                  onClick={handlePaste}
+                  disabled={isSubmitting}
+                  className="rounded-lg bg-zinc-200/80 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                  Paste
+                </button>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Converting…" : "Convert"}
             </button>
           </div>
 
-          {clientValidationError && (
-            <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-              {clientValidationError}
-            </p>
-          )}
-
-          {pasteNotice && (
-            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-              {pasteNotice}
-            </p>
-          )}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="text-zinc-500 dark:text-zinc-400">
+              {clientValidationError ? (
+                <span className="text-amber-600 dark:text-amber-400">
+                  {clientValidationError}
+                </span>
+              ) : pasteNotice ? (
+                <span>{pasteNotice}</span>
+              ) : (
+                <span>Supports public x.com and twitter.com status links.</span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleFillSample}
+              disabled={isSubmitting}
+              className="font-medium text-emerald-600 underline-offset-2 hover:underline disabled:opacity-50 dark:text-emerald-400"
+            >
+              Try a sample post
+            </button>
+          </div>
 
           {turnstileSiteKey && (
             <div className="mt-4">
@@ -288,10 +315,35 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
           <div
             role="status"
             aria-live="polite"
-            className="mt-6 flex items-center justify-center gap-3 rounded-2xl border border-zinc-200 bg-white p-5 text-sm text-zinc-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+            className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90"
           >
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-            <span>{PROGRESS_STAGES[stageIndex]}</span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {PROGRESS_STAGES.map((label, idx) => {
+                const isDone = idx < stageIndex;
+                const isActive = idx === stageIndex;
+                return (
+                  <div
+                    key={label}
+                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs font-medium transition ${
+                      isActive
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : isDone
+                          ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400"
+                          : "border-zinc-200 bg-zinc-50 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-500"
+                    }`}
+                  >
+                    {isActive ? (
+                      <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                    ) : isDone ? (
+                      <span className="shrink-0 font-bold">✓</span>
+                    ) : (
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-current opacity-50" />
+                    )}
+                    <span>{label}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -314,9 +366,9 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
             </button>
           </div>
         )}
+      </div>
 
-        {result && <ConversionResults result={result} onReset={handleReset} />}
-      </main>
-    </div>
+      {result && <ConversionResults result={result} onReset={handleReset} />}
+    </section>
   );
 }
