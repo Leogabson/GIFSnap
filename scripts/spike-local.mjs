@@ -91,10 +91,14 @@ export async function resolveTweet(urlStr) {
     throw new Error("NOT_FOUND_OR_PRIVATE: Tweet not found or is private");
   }
   if (response.status === 429 || response.status === 403) {
-    throw new Error(`UPSTREAM_BLOCKED_OR_RATE_LIMITED: Upstream returned ${response.status}`);
+    throw new Error(
+      `UPSTREAM_BLOCKED_OR_RATE_LIMITED: Upstream returned ${response.status}`
+    );
   }
   if (!response.ok) {
-    throw new Error(`UPSTREAM_UNKNOWN_ERROR: Upstream returned ${response.status}`);
+    throw new Error(
+      `UPSTREAM_UNKNOWN_ERROR: Upstream returned ${response.status}`
+    );
   }
 
   const data = await response.json();
@@ -126,14 +130,18 @@ export async function resolveTweet(urlStr) {
 
   const parsedVideoUrl = new URL(bestUrl);
   if (parsedVideoUrl.hostname.toLowerCase() !== ALLOWED_VIDEO_HOST) {
-    throw new Error(`UPSTREAM_UNKNOWN_ERROR: Disallowed video host ${parsedVideoUrl.hostname}`);
+    throw new Error(
+      `UPSTREAM_UNKNOWN_ERROR: Disallowed video host ${parsedVideoUrl.hostname}`
+    );
   }
 
   const durationMs =
     media?.video_info?.duration_millis ?? data.video?.durationMs ?? 0;
 
   if (durationMs > 60_000) {
-    throw new Error(`VIDEO_TOO_LONG: Video duration (${Math.round(durationMs / 1000)}s) exceeds 60s`);
+    throw new Error(
+      `VIDEO_TOO_LONG: Video duration (${Math.round(durationMs / 1000)}s) exceeds 60s`
+    );
   }
 
   return {
@@ -149,7 +157,9 @@ export async function resolveTweet(urlStr) {
 export async function downloadVideo(videoUrl) {
   const parsedUrl = new URL(videoUrl);
   if (parsedUrl.hostname.toLowerCase() !== ALLOWED_VIDEO_HOST) {
-    throw new Error(`UPSTREAM_UNKNOWN_ERROR: Disallowed host ${parsedUrl.hostname}`);
+    throw new Error(
+      `UPSTREAM_UNKNOWN_ERROR: Disallowed host ${parsedUrl.hostname}`
+    );
   }
 
   const res = await fetch(videoUrl, {
@@ -158,7 +168,9 @@ export async function downloadVideo(videoUrl) {
   });
 
   if (!res.ok || !res.body) {
-    throw new Error(`UPSTREAM_UNKNOWN_ERROR: Download failed with status ${res.status}`);
+    throw new Error(
+      `UPSTREAM_UNKNOWN_ERROR: Download failed with status ${res.status}`
+    );
   }
 
   const tempFilePath = path.join(
@@ -184,7 +196,9 @@ export async function downloadVideo(videoUrl) {
   } catch (err) {
     fileStream.close();
     if (fs.existsSync(tempFilePath)) {
-      try { fs.unlinkSync(tempFilePath); } catch {}
+      try {
+        fs.unlinkSync(tempFilePath);
+      } catch {}
     }
     throw err;
   }
@@ -213,8 +227,12 @@ export function validateWebP(buffer) {
   const flags = buffer[20] ?? 0;
   const isAnimated = (flags & 0x02) !== 0;
 
-  const width = ((buffer[24] ?? 0) | ((buffer[25] ?? 0) << 8) | ((buffer[26] ?? 0) << 16)) + 1;
-  const height = ((buffer[27] ?? 0) | ((buffer[28] ?? 0) << 8) | ((buffer[29] ?? 0) << 16)) + 1;
+  const width =
+    ((buffer[24] ?? 0) | ((buffer[25] ?? 0) << 8) | ((buffer[26] ?? 0) << 16)) +
+    1;
+  const height =
+    ((buffer[27] ?? 0) | ((buffer[28] ?? 0) << 8) | ((buffer[29] ?? 0) << 16)) +
+    1;
 
   let offset = 30;
   let hasAnimChunk = false;
@@ -229,7 +247,12 @@ export function validateWebP(buffer) {
     offset += 8 + paddedSize;
   }
 
-  const valid = isAnimated && hasAnimChunk && width === 512 && height === 512 && sizeBytes <= 500 * 1024;
+  const valid =
+    isAnimated &&
+    hasAnimChunk &&
+    width === 512 &&
+    height === 512 &&
+    sizeBytes <= 500 * 1024;
   return {
     valid,
     isAnimated,
@@ -257,7 +280,10 @@ export function runFfmpegCmd(args) {
     proc.on("close", (code) => {
       clearTimeout(timer);
       if (code === 0) resolve({ stdout, stderr });
-      else reject(new Error(`ffmpeg exited with code ${code}: ${stderr.slice(-300)}`));
+      else
+        reject(
+          new Error(`ffmpeg exited with code ${code}: ${stderr.slice(-300)}`)
+        );
     });
   });
 }
@@ -283,14 +309,22 @@ export async function convertSticker(inputPath) {
 
       const args = [
         "-y",
-        "-t", "10",
-        "-i", inputPath,
-        "-vf", vf,
-        "-c:v", "libwebp",
-        "-loop", "0",
-        "-lossless", "0",
-        "-q:v", String(p.q),
-        "-compression_level", "4",
+        "-t",
+        "10",
+        "-i",
+        inputPath,
+        "-vf",
+        vf,
+        "-c:v",
+        "libwebp",
+        "-loop",
+        "0",
+        "-lossless",
+        "0",
+        "-q:v",
+        String(p.q),
+        "-compression_level",
+        "4",
         "-an",
         tempOut,
       ];
@@ -317,7 +351,9 @@ export async function convertSticker(inputPath) {
     return { buffer: bestBuffer, validation: bestValidation, attempts };
   } finally {
     if (fs.existsSync(tempOut)) {
-      try { fs.unlinkSync(tempOut); } catch {}
+      try {
+        fs.unlinkSync(tempOut);
+      } catch {}
     }
   }
 }
@@ -325,16 +361,23 @@ export async function convertSticker(inputPath) {
 export async function convertGif(inputPath) {
   const tempOut = path.join(os.tmpdir(), `test-gif-${Date.now()}.mp4`);
   try {
-    const vf = "scale=w='min(720,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p";
+    const vf =
+      "scale=w='min(720,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p";
     const args = [
       "-y",
-      "-t", "10",
-      "-i", inputPath,
-      "-vf", vf,
-      "-c:v", "libx264",
-      "-pix_fmt", "yuv420p",
+      "-t",
+      "10",
+      "-i",
+      inputPath,
+      "-vf",
+      vf,
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
       "-an",
-      "-movflags", "+faststart",
+      "-movflags",
+      "+faststart",
       tempOut,
     ];
     await runFfmpegCmd(args);
@@ -342,7 +385,9 @@ export async function convertGif(inputPath) {
     return { sizeBytes: stat.size };
   } finally {
     if (fs.existsSync(tempOut)) {
-      try { fs.unlinkSync(tempOut); } catch {}
+      try {
+        fs.unlinkSync(tempOut);
+      } catch {}
     }
   }
 }
@@ -367,21 +412,26 @@ export async function runSpike(tweetUrl, label = "") {
     const resolveTime = Date.now() - t1;
     console.log(
       `[2] Resolved (${resolveTime}ms):\n` +
-      `    - isAnimatedGif: ${mediaInfo.isAnimatedGif}\n` +
-      `    - durationMs: ${mediaInfo.durationMs}\n` +
-      `    - dimensions: ${mediaInfo.width}x${mediaInfo.height}\n` +
-      `    - videoUrl: ${mediaInfo.videoUrl}`
+        `    - isAnimatedGif: ${mediaInfo.isAnimatedGif}\n` +
+        `    - durationMs: ${mediaInfo.durationMs}\n` +
+        `    - dimensions: ${mediaInfo.width}x${mediaInfo.height}\n` +
+        `    - videoUrl: ${mediaInfo.videoUrl}`
     );
 
     const t2 = Date.now();
     const download = await downloadVideo(mediaInfo.videoUrl);
     downloadedPath = download.filePath;
     const downloadTime = Date.now() - t2;
-    console.log(`[3] Downloaded (${downloadTime}ms): ${(download.sizeBytes / 1024).toFixed(1)} KB`);
+    console.log(
+      `[3] Downloaded (${downloadTime}ms): ${(download.sizeBytes / 1024).toFixed(1)} KB`
+    );
 
     const { stdout: vOut } = await runFfmpegCmd(["-version"]);
     const versionLine = vOut.split("\n")[0];
-    const { stdout: encOut, stderr: encErr } = await runFfmpegCmd(["-hide_banner", "-encoders"]);
+    const { stdout: encOut, stderr: encErr } = await runFfmpegCmd([
+      "-hide_banner",
+      "-encoders",
+    ]);
     const hasLibwebp = (encOut + encErr).includes("libwebp");
     console.log(`[4] FFmpeg: ${versionLine} | libwebp: ${hasLibwebp}`);
 
@@ -390,14 +440,18 @@ export async function runSpike(tweetUrl, label = "") {
     const stickerTime = Date.now() - t3;
     console.log(`[5] Sticker Encoded (${stickerTime}ms):`);
     for (const att of sticker.attempts) {
-      console.log(`    - Attempt ${att.attempt} (q=${att.q}, fps=${att.fps}): ${(att.sizeBytes / 1024).toFixed(1)} KB`);
+      console.log(
+        `    - Attempt ${att.attempt} (q=${att.q}, fps=${att.fps}): ${(att.sizeBytes / 1024).toFixed(1)} KB`
+      );
     }
     console.log(`    - WebP Validation:`, sticker.validation);
 
     const t4 = Date.now();
     const gif = await convertGif(downloadedPath);
     const gifTime = Date.now() - t4;
-    console.log(`[6] WhatsApp GIF Encoded (${gifTime}ms): ${(gif.sizeBytes / 1024).toFixed(1)} KB`);
+    console.log(
+      `[6] WhatsApp GIF Encoded (${gifTime}ms): ${(gif.sizeBytes / 1024).toFixed(1)} KB`
+    );
 
     const totalTime = Date.now() - start;
     console.log(`>>> TOTAL PIPELINE TIME: ${totalTime}ms | GO STATUS: YES`);
@@ -420,7 +474,10 @@ export async function runSpike(tweetUrl, label = "") {
     };
   } catch (err) {
     const totalTime = Date.now() - start;
-    console.log(`>>> EXPECTED ERROR: ${err.message} (${totalTime}ms) Cause:`, err.cause);
+    console.log(
+      `>>> EXPECTED ERROR: ${err.message} (${totalTime}ms) Cause:`,
+      err.cause
+    );
     return {
       ok: false,
       label,
@@ -430,15 +487,26 @@ export async function runSpike(tweetUrl, label = "") {
     };
   } finally {
     if (downloadedPath && fs.existsSync(downloadedPath)) {
-      try { fs.unlinkSync(downloadedPath); } catch {}
+      try {
+        fs.unlinkSync(downloadedPath);
+      } catch {}
     }
   }
 }
 
 const TEST_TWEETS = [
-  { name: "ANIMATED GIF tweet", url: "https://x.com/i/status/2123355537987240105" },
-  { name: "NORMAL VIDEO tweet", url: "https://x.com/honest30bgfan_/status/2123045579404071423?a=PPDwMZ3nVa6JdhLFsV4&s=20" },
-  { name: "NO MEDIA tweet", url: "https://x.com/SirJarus/status/2123341824962056407?a=ShvnH3pzOK_YTHaqDvo&s=20" },
+  {
+    name: "ANIMATED GIF tweet",
+    url: "https://x.com/i/status/2123355537987240105",
+  },
+  {
+    name: "NORMAL VIDEO tweet",
+    url: "https://x.com/honest30bgfan_/status/2123045579404071423?a=PPDwMZ3nVa6JdhLFsV4&s=20",
+  },
+  {
+    name: "NO MEDIA tweet",
+    url: "https://x.com/SirJarus/status/2123341824962056407?a=ShvnH3pzOK_YTHaqDvo&s=20",
+  },
 ];
 
 async function main() {

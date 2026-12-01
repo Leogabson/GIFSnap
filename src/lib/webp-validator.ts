@@ -111,7 +111,10 @@ export function validateWebPSticker(buffer: Buffer): WebPValidationResult {
     error = "VP8X animation flag is not set";
   } else if (!hasAnimChunk) {
     error = "Missing required ANIM chunk in WebP container";
-  } else if (width !== REQUIRED_STICKER_WIDTH || height !== REQUIRED_STICKER_HEIGHT) {
+  } else if (
+    width !== REQUIRED_STICKER_WIDTH ||
+    height !== REQUIRED_STICKER_HEIGHT
+  ) {
     error = `Canvas dimensions ${width}x${height} do not match required 512x512`;
   }
 

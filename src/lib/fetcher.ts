@@ -22,11 +22,7 @@ export class FetcherError extends Error {
   readonly code: FetcherErrorCode;
   readonly status?: number;
 
-  constructor(
-    code: FetcherErrorCode,
-    message: string,
-    status?: number
-  ) {
+  constructor(code: FetcherErrorCode, message: string, status?: number) {
     super(message);
     this.name = "FetcherError";
     this.code = code;
@@ -239,7 +235,10 @@ export class TwitterSyndicationFetcher implements Fetcher {
     try {
       parsedVideoUrl = new URL(bestUrl);
     } catch {
-      throw new FetcherError("UPSTREAM_UNKNOWN_ERROR", "Invalid video URL returned");
+      throw new FetcherError(
+        "UPSTREAM_UNKNOWN_ERROR",
+        "Invalid video URL returned"
+      );
     }
 
     if (parsedVideoUrl.hostname.toLowerCase() !== ALLOWED_VIDEO_HOST) {

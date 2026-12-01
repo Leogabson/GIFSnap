@@ -25,6 +25,13 @@ export interface StickerConversionResult {
 }
 
 export interface GifConversionResult {
+  gifBuffer: Buffer;
+  sizeBytes: number;
+  durationMs: number;
+}
+
+export interface TrueGifConversionResult {
+  gifImageBuffer: Buffer;
   sizeBytes: number;
   durationMs: number;
 }
@@ -37,7 +44,10 @@ export interface FfmpegInfo {
 let cachedFfmpegPath: string | null = null;
 
 export function getFfmpegBinary(): string {
-  if (cachedFfmpegPath && fs.existsSync(/*turbopackIgnore: true*/ cachedFfmpegPath)) {
+  if (
+    cachedFfmpegPath &&
+    fs.existsSync(/*turbopackIgnore: true*/ cachedFfmpegPath)
+  ) {
     return cachedFfmpegPath;
   }
 
@@ -168,14 +178,22 @@ export async function convertToWebPSticker(
 
       const args = [
         "-y",
-        "-t", "10",
-        "-i", inputVideoPath,
-        "-vf", filterGraph,
-        "-c:v", "libwebp",
-        "-loop", "0",
-        "-lossless", "0",
-        "-q:v", String(profile.q),
-        "-compression_level", COMPRESSION_LEVEL,
+        "-t",
+        "10",
+        "-i",
+        inputVideoPath,
+        "-vf",
+        filterGraph,
+        "-c:v",
+        "libwebp",
+        "-loop",
+        "0",
+        "-lossless",
+        "0",
+        "-q:v",
+        String(profile.q),
+        "-compression_level",
+        COMPRESSION_LEVEL,
         "-an",
         tempOutPath,
       ];
@@ -205,7 +223,9 @@ export async function convertToWebPSticker(
     }
 
     if (!bestBuffer || !bestValidation) {
-      throw new Error("No sticker was produced during ffmpeg encoding attempts");
+      throw new Error(
+        "No sticker was produced during ffmpeg encoding attempts"
+      );
     }
 
     return {
@@ -215,9 +235,9 @@ export async function convertToWebPSticker(
       durationMs: Date.now() - startTime,
     };
   } finally {
-    if (fs.existsSync(tempOutPath)) {
+    if (fs.existsSync(/*turbopackIgnore: true*/ tempOutPath)) {
       try {
-        fs.unlinkSync(tempOutPath);
+        fs.unlinkSync(/*turbopackIgnore: true*/ tempOutPath);
       } catch {}
     }
   }
@@ -238,28 +258,81 @@ export async function convertToWhatsAppGif(
 
     const args = [
       "-y",
-      "-t", "10",
-      "-i", inputVideoPath,
-      "-vf", filterGraph,
-      "-c:v", "libx264",
-      "-pix_fmt", "yuv420p",
+      "-t",
+      "10",
+      "-i",
+      inputVideoPath,
+      "-vf",
+      filterGraph,
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
       "-an",
-      "-movflags", "+faststart",
+      "-movflags",
+      "+faststart",
       tempOutPath,
     ];
 
     await runFfmpeg(args, 25_000);
 
-    const stat = fs.statSync(tempOutPath);
+    const gifBuffer = fs.readFileSync(/*turbopackIgnore: true*/ tempOutPath);
 
     return {
-      sizeBytes: stat.size,
+      gifBuffer,
+      sizeBytes: gifBuffer.length,
       durationMs: Date.now() - startTime,
     };
   } finally {
-    if (fs.existsSync(tempOutPath)) {
+    if (fs.existsSync(/*turbopackIgnore: true*/ tempOutPath)) {
       try {
-        fs.unlinkSync(tempOutPath);
+        fs.unlinkSync(/*turbopackIgnore: true*/ tempOutPath);
+      } catch {}
+    }
+  }
+}
+
+export async function convertToTrueGif(
+  inputVideoPath: string
+): Promise<TrueGifConversionResult> {
+  const startTime = Date.now();
+  const tempOutPath = path.join(
+    os.tmpdir(),
+    `gifsnap-truegif-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.gif`
+  );
+
+  try {
+    const filterGraph =
+      "fps=12,scale=w='min(480,iw)':h='min(480,ih)':force_original_aspect_ratio=decrease:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3";
+
+    const args = [
+      "-y",
+      "-t",
+      "10",
+      "-i",
+      inputVideoPath,
+      "-vf",
+      filterGraph,
+      "-loop",
+      "0",
+      tempOutPath,
+    ];
+
+    await runFfmpeg(args, 25_000);
+
+    const gifImageBuffer = fs.readFileSync(
+      /*turbopackIgnore: true*/ tempOutPath
+    );
+
+    return {
+      gifImageBuffer,
+      sizeBytes: gifImageBuffer.length,
+      durationMs: Date.now() - startTime,
+    };
+  } finally {
+    if (fs.existsSync(/*turbopackIgnore: true*/ tempOutPath)) {
+      try {
+        fs.unlinkSync(/*turbopackIgnore: true*/ tempOutPath);
       } catch {}
     }
   }

@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GIF to WhatsApp Sticker",
+  title: "GIFSnap — Twitter/X GIF to WhatsApp Sticker",
   description:
-    "Turn Twitter/X GIFs into WhatsApp animated stickers and video clips.",
+    "Turn public Twitter/X GIFs and short videos into WhatsApp-compliant animated stickers and looped MP4s.",
 };
 
 export default function RootLayout({

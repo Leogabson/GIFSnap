@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  fetcher,
-  FetcherError,
-  generateSyndicationToken,
-} from "@/lib/fetcher";
+import { fetcher, FetcherError, generateSyndicationToken } from "@/lib/fetcher";
 import {
   validateWebPSticker,
   MAX_STICKER_SIZE_BYTES,
@@ -92,9 +88,9 @@ describe("Twitter URL Validation", () => {
     expect(
       fetcher.validateUrl("https://www.twitter.com/foo/status/987654321")
     ).toBe("987654321");
-    expect(
-      fetcher.validateUrl("https://www.x.com/foo/status/987654321")
-    ).toBe("987654321");
+    expect(fetcher.validateUrl("https://www.x.com/foo/status/987654321")).toBe(
+      "987654321"
+    );
   });
 
   it("ignores query params and hash fragments", () => {
