@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 264" width="760" height="264" fill="none">
+
+  <defs>
+    <clipPath id="g-clip-ll">
+      <path d="M 452.72 202.00 A 204.00 204.00 0 1 0 459.84 264.00 L 304.00 264.00 L 270.00 340.00 L 333.07 340.00 A 114.00 114.00 0 1 1 356.40 202.00 Z"/>
+    </clipPath>
+    <linearGradient id="g-base-ll" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="52%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="g-top-sweep-ll" x1="15%" y1="0%" x2="90%" y2="45%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#34D399" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="g-inner-fold-ll" x1="0%" y1="20%" x2="60%" y2="85%">
+      <stop offset="0%" stop-color="#065F46" stop-opacity="0.48"/>
+      <stop offset="55%" stop-color="#059669" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g-bot-fold-ll" x1="100%" y1="35%" x2="40%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B" stop-opacity="0.62"/>
+      <stop offset="48%" stop-color="#047857" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g-bar-ll" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(24, 24) scale(0.42)">
+    
+  <g id="gifsnap-mark-ll">
+    <g clip-path="url(#g-clip-ll)">
+      <rect x="0" y="0" width="512" height="512" fill="url(#g-base-ll)"/>
+      <circle cx="290" cy="180" r="230" fill="url(#g-top-sweep-ll)"/>
+      <circle cx="256" cy="256" r="162" stroke="url(#g-inner-fold-ll)" stroke-width="56" fill="none"/>
+      <path d="M 335 340 L 470 340 L 470 470 L 230 470 Z" fill="url(#g-bot-fold-ll)"/>
+      <polygon points="304.00,264.00 470,264.00 470,340.00 270.00,340.00" fill="url(#g-bar-ll)"/>
+    </g>
+    <polygon points="264.00,174.00 204.00,268.00 244.00,268.00 234.00,338.00 294.00,242.00 254.00,242.00" fill="#0B1210"/>
+  </g>
+  </g>
+  <text x="266" y="169" font-family="Inter, 'Plus Jakarta Sans', 'Noto Sans Display', system-ui, -apple-system, sans-serif" font-size="112" font-weight="800" letter-spacing="-3">
+    <tspan fill="#0B1210">GIF</tspan><tspan fill="#059669">Snap</tspan>
+  </text>
+</svg>

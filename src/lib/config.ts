@@ -3,6 +3,19 @@ import { z } from "zod";
 const emptyStringToUndefined = (val: unknown) =>
   typeof val === "string" && val.trim() === "" ? undefined : val;
 
+const optionalPositiveInt = (defaultValue: number) =>
+  z
+    .preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().int().positive().optional()
+    )
+    .default(defaultValue);
+
+const optionalPositiveNumber = (defaultValue: number) =>
+  z
+    .preprocess(emptyStringToUndefined, z.coerce.number().positive().optional())
+    .default(defaultValue);
+
 export const configSchema = z.object({
   NODE_ENV: z
     .preprocess(
@@ -30,6 +43,10 @@ export const configSchema = z.object({
     emptyStringToUndefined,
     z.string().min(1).optional()
   ),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.preprocess(
+    emptyStringToUndefined,
+    z.string().min(1).optional()
+  ),
   TURNSTILE_SECRET_KEY: z.preprocess(
     emptyStringToUndefined,
     z.string().min(1).optional()
@@ -46,6 +63,9 @@ export const configSchema = z.object({
     emptyStringToUndefined,
     z.string().min(1).optional()
   ),
+  RATE_LIMIT_MAX_REQUESTS: optionalPositiveInt(10),
+  RATE_LIMIT_WINDOW_SECONDS: optionalPositiveInt(600),
+  BLOB_TTL_HOURS: optionalPositiveNumber(24),
 });
 
 export type Config = z.infer<typeof configSchema>;
