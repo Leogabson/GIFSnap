@@ -191,10 +191,10 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
   return (
     <section
       aria-label="GIFSnap Converter"
-      className="mx-auto w-full max-w-5xl px-4 pb-12 pt-10 sm:px-6 sm:pt-16"
+      className="mx-auto w-full max-w-5xl px-4 pb-6 pt-8 sm:px-6 sm:pb-12 sm:pt-16"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+        <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 sm:mb-4 sm:px-3.5 sm:text-xs dark:text-emerald-300">
           <span>No signup required</span>
           <span aria-hidden="true">•</span>
           <span>512×512 ≤ 500 KB</span>
@@ -202,20 +202,20 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
           <span>WebP + MP4 + GIF</span>
         </div>
 
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
           Turn X / Twitter GIFs into{" "}
           <span className="text-emerald-600 dark:text-emerald-400">
             WhatsApp Stickers
           </span>
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+        <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:mt-3 sm:text-base dark:text-zinc-400">
           Paste any public X/Twitter GIF or short video (≤ 60s) to get a
           WhatsApp-compliant animated sticker, a looping chat MP4, and a
           standard GIF.
         </p>
       </div>
 
-      <div className="mx-auto mt-8 max-w-3xl">
+      <div className="mx-auto mt-6 max-w-3xl sm:mt-8">
         <form
           onSubmit={handleSubmit}
           className="rounded-2xl border border-zinc-200/90 bg-white/90 p-4 shadow-lg shadow-zinc-900/5 backdrop-blur sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/80 dark:shadow-black/30"
@@ -272,7 +272,7 @@ export function GifSnapApp({ turnstileSiteKey }: GifSnapAppProps) {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {isSubmitting ? "Converting…" : "Convert"}
             </button>

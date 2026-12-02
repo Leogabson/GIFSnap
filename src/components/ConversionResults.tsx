@@ -113,9 +113,9 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* 1. WhatsApp Animated Sticker (.webp) Card */}
-        <div className="flex flex-col rounded-2xl border border-emerald-500/30 bg-white p-5 shadow-sm ring-1 ring-emerald-500/10 dark:border-emerald-500/30 dark:bg-zinc-900/90">
+        <div className="flex flex-col rounded-2xl border border-emerald-500/30 bg-white p-4 shadow-sm ring-1 ring-emerald-500/10 sm:p-5 dark:border-emerald-500/30 dark:bg-zinc-900/90">
           <div className="mb-3 flex min-h-[3.25rem] items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -185,7 +185,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
             <a
               href={result.sticker.url}
               download={result.sticker.filename}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               Download Sticker (.webp)
             </a>
@@ -197,7 +197,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
                 }
                 aria-label="Share WhatsApp Sticker"
                 title="Share Sticker"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
                 <ShareIcon />
               </button>
@@ -215,7 +215,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
         </div>
 
         {/* 2. WhatsApp GIF (MP4) Card */}
-        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/90">
           <div className="mb-3 flex min-h-[3.25rem] items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
@@ -267,7 +267,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
             <a
               href={result.gif.url}
               download={result.gif.filename}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
             >
               Download MP4
             </a>
@@ -277,7 +277,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
                 onClick={() => handleShare(result.gif, "GIFSnap WhatsApp GIF")}
                 aria-label="Share WhatsApp MP4"
                 title="Share MP4"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
                 <ShareIcon />
               </button>
@@ -287,7 +287,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
 
         {/* 3. True Animated GIF (.gif) Card */}
         {result.gifImage && (
-          <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+          <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/90">
             <div className="mb-3 flex min-h-[3.25rem] items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
@@ -336,7 +336,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
               <a
                 href={result.gifImage.url}
                 download={result.gifImage.filename}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
               >
                 Download GIF
               </a>
@@ -348,7 +348,7 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
                   }
                   aria-label="Share Animated GIF"
                   title="Share GIF"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   <ShareIcon />
                 </button>

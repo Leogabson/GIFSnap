@@ -1,14 +1,71 @@
 "use client";
 
-import { KeyboardEvent, useState } from "react";
+import { KeyboardEvent, ReactNode, useState } from "react";
 
 type PlatformTab = "ios" | "android" | "desktop";
 
-const PLATFORM_TABS: { id: PlatformTab; label: string }[] = [
-  { id: "ios", label: "iPhone (iOS)" },
-  { id: "android", label: "Android" },
-  { id: "desktop", label: "WhatsApp Web / Desktop" },
+const PLATFORM_TABS: {
+  id: PlatformTab;
+  mobileLabel: string;
+  desktopLabel: string;
+}[] = [
+  { id: "ios", mobileLabel: "iOS", desktopLabel: "iPhone (iOS)" },
+  { id: "android", mobileLabel: "Android", desktopLabel: "Android" },
+  {
+    id: "desktop",
+    mobileLabel: "Web / Desktop",
+    desktopLabel: "WhatsApp Web / Desktop",
+  },
 ];
+
+const TAB_STEPS: Record<PlatformTab, ReactNode[]> = {
+  ios: [
+    <>
+      Tap <strong>Download Sticker (.webp)</strong> and save it to the{" "}
+      <strong>Files</strong> app.
+    </>,
+    <>
+      Open <strong>WhatsApp</strong> → open any chat → tap the{" "}
+      <strong>Sticker icon</strong> → tap <strong>+</strong> (Create), or use a
+      free importer app (such as <em>Sticker Maker Studio</em> or{" "}
+      <em>Personal Stickers</em>) to import the saved <code>.webp</code> from
+      Files.
+    </>,
+    <>
+      Tap <strong>Add to WhatsApp</strong> — your animated sticker is ready in
+      your tray.
+    </>,
+  ],
+  android: [
+    <>
+      Tap <strong>Download Sticker (.webp)</strong> (saves to your{" "}
+      <code>Downloads</code> folder).
+    </>,
+    <>
+      Open any WhatsApp sticker importer (e.g., <em>Sticker.ly</em>,{" "}
+      <em>Personal Stickers for WhatsApp</em>, or <em>Sticker Maker</em>) →
+      select <strong>Create animated pack</strong> → pick the <code>.webp</code>{" "}
+      from <code>Downloads</code>.
+    </>,
+    <>
+      Tap <strong>Add to WhatsApp</strong> and send it directly from your
+      sticker tray.
+    </>,
+  ],
+  desktop: [
+    <>
+      Click <strong>Download Sticker (.webp)</strong> (or{" "}
+      <strong>Download MP4</strong> if you want to send it directly as a looping
+      GIF).
+    </>,
+    <>
+      In WhatsApp Web or Desktop, open a chat → click the <strong>+</strong>{" "}
+      (Attach) icon → choose <strong>New Sticker</strong> (or drag and drop the{" "}
+      <code>.mp4</code> and toggle the <strong>GIF</strong> switch in the
+      preview).
+    </>,
+  ],
+};
 
 const FAQ_ITEMS = [
   {
@@ -62,7 +119,7 @@ export function UserGuide() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-16 px-4 pb-20 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl space-y-12 px-4 pb-16 sm:space-y-16 sm:px-6 sm:pb-20">
       {/* A. How It Works */}
       <section id="how-it-works" className="scroll-mt-20">
         <div className="mb-6 text-center">
@@ -94,7 +151,7 @@ export function UserGuide() {
           ].map((item) => (
             <div
               key={item.step}
-              className="rounded-2xl border border-zinc-200/80 bg-white/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60"
+              className="rounded-2xl border border-zinc-200/80 bg-white/80 p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/60"
             >
               <span className="mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 {item.step}
@@ -115,7 +172,7 @@ export function UserGuide() {
         <div className="mb-6 text-center">
           <h2 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
             How to Import{" "}
-            <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 text-lg font-semibold dark:bg-zinc-800">
+            <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 text-base font-semibold sm:text-lg dark:bg-zinc-800">
               .webp
             </code>{" "}
             Stickers into WhatsApp
@@ -125,11 +182,11 @@ export function UserGuide() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200/80 bg-white/80 p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-zinc-200/80 bg-white/80 p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
           <div
             role="tablist"
             aria-label="Device import instructions"
-            className="mb-5 flex flex-wrap gap-2 border-b border-zinc-200 pb-4 dark:border-zinc-800"
+            className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-white/5"
           >
             {PLATFORM_TABS.map((tab, index) => {
               const selected = activeTab === tab.id;
@@ -143,95 +200,35 @@ export function UserGuide() {
                   aria-controls={`panel-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`min-h-[40px] whitespace-nowrap rounded-lg px-2 py-2 text-center text-xs font-semibold transition sm:px-3 sm:text-sm ${
                     selected
                       ? "bg-emerald-600 text-white shadow-sm"
-                      : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                      : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
                   }`}
                 >
-                  {tab.label}
+                  <span className="sm:hidden">{tab.mobileLabel}</span>
+                  <span className="hidden sm:inline">{tab.desktopLabel}</span>
                 </button>
               );
             })}
           </div>
 
-          {activeTab === "ios" && (
-            <div
-              id="panel-ios"
-              role="tabpanel"
-              aria-labelledby="tab-ios"
-              className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300"
-            >
-              <ol className="list-decimal space-y-2.5 pl-5">
-                <li>
-                  Tap <strong>Download Sticker (.webp)</strong> and save it to
-                  the <strong>Files</strong> app.
+          <div
+            id={`panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+          >
+            <ol className="space-y-3.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              {TAB_STEPS[activeTab].map((content, idx) => (
+                <li key={idx} className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">{content}</div>
                 </li>
-                <li>
-                  Open <strong>WhatsApp</strong> → open any chat → tap the{" "}
-                  <strong>Sticker icon</strong> → tap <strong>+</strong>{" "}
-                  (Create), or use a free importer app (such as{" "}
-                  <em>Sticker Maker Studio</em> or <em>Personal Stickers</em>)
-                  to import the saved <code>.webp</code> from Files.
-                </li>
-                <li>
-                  Tap <strong>Add to WhatsApp</strong> — your animated sticker
-                  is ready in your tray.
-                </li>
-              </ol>
-            </div>
-          )}
-
-          {activeTab === "android" && (
-            <div
-              id="panel-android"
-              role="tabpanel"
-              aria-labelledby="tab-android"
-              className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300"
-            >
-              <ol className="list-decimal space-y-2.5 pl-5">
-                <li>
-                  Tap <strong>Download Sticker (.webp)</strong> (saves to your{" "}
-                  <code>Downloads</code> folder).
-                </li>
-                <li>
-                  Open any WhatsApp sticker importer (e.g., <em>Sticker.ly</em>,{" "}
-                  <em>Personal Stickers for WhatsApp</em>, or{" "}
-                  <em>Sticker Maker</em>) → select{" "}
-                  <strong>Create animated pack</strong> → pick the{" "}
-                  <code>.webp</code> from <code>Downloads</code>.
-                </li>
-                <li>
-                  Tap <strong>Add to WhatsApp</strong> and send it directly from
-                  your sticker tray.
-                </li>
-              </ol>
-            </div>
-          )}
-
-          {activeTab === "desktop" && (
-            <div
-              id="panel-desktop"
-              role="tabpanel"
-              aria-labelledby="tab-desktop"
-              className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300"
-            >
-              <ol className="list-decimal space-y-2.5 pl-5">
-                <li>
-                  Click <strong>Download Sticker (.webp)</strong> (or{" "}
-                  <strong>Download MP4</strong> if you want to send it directly
-                  as a looping GIF).
-                </li>
-                <li>
-                  In WhatsApp Web or Desktop, open a chat → click the{" "}
-                  <strong>+</strong> (Attach) icon → choose{" "}
-                  <strong>New Sticker</strong> (or drag and drop the{" "}
-                  <code>.mp4</code> and toggle the <strong>GIF</strong> switch
-                  in the preview).
-                </li>
-              </ol>
-            </div>
-          )}
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -247,7 +244,7 @@ export function UserGuide() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-emerald-500/30 bg-white/80 p-5 shadow-sm dark:bg-zinc-900/60">
+          <div className="rounded-2xl border border-emerald-500/30 bg-white/80 p-4 shadow-sm sm:p-6 dark:bg-zinc-900/60">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 WhatsApp Sticker (.webp)
@@ -262,7 +259,7 @@ export function UserGuide() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200/80 bg-white/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60">
+          <div className="rounded-2xl border border-zinc-200/80 bg-white/80 p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 WhatsApp GIF (.mp4)
@@ -278,7 +275,7 @@ export function UserGuide() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200/80 bg-white/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60">
+          <div className="rounded-2xl border border-zinc-200/80 bg-white/80 p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 Animated GIF (.gif)
@@ -298,7 +295,7 @@ export function UserGuide() {
 
       {/* D. Telegram Bot Callout */}
       <section id="telegram-bot" className="scroll-mt-20">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-white to-zinc-50 p-6 shadow-sm sm:flex-row sm:items-center dark:from-emerald-950/50 dark:via-zinc-900 dark:to-zinc-900">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-white to-zinc-50 p-4 shadow-sm sm:flex-row sm:items-center sm:p-6 dark:from-emerald-950/50 dark:via-zinc-900 dark:to-zinc-900">
           <div className="max-w-xl">
             <span className="inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               Convert on the go
@@ -314,7 +311,7 @@ export function UserGuide() {
           </div>
           <a
             href="#tweet-url"
-            className="shrink-0 rounded-xl border border-emerald-600/30 bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500 sm:text-sm"
+            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center rounded-xl border border-emerald-600/30 bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 sm:w-auto"
           >
             Try Web Converter ↑
           </a>
@@ -342,7 +339,7 @@ export function UserGuide() {
                   aria-expanded={isOpen}
                   aria-controls={`answer-${item.id}`}
                   onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:text-zinc-50 dark:hover:bg-zinc-800/50"
+                  className="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-4 text-left text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 sm:px-6 dark:text-zinc-50 dark:hover:bg-zinc-800/50"
                 >
                   <span>{item.question}</span>
                   <span
@@ -355,7 +352,7 @@ export function UserGuide() {
                 {isOpen && (
                   <div
                     id={`answer-${item.id}`}
-                    className="px-5 pb-4 text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-400"
+                    className="px-4 pb-4 text-xs leading-relaxed text-zinc-600 sm:px-6 sm:text-sm dark:text-zinc-400"
                   >
                     {item.answer}
                   </div>
