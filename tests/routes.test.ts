@@ -77,6 +77,7 @@ describe("POST /api/convert", () => {
         width: 512,
         height: 512,
         durationSec: 4.2,
+        trimmed: false,
       },
       gif: {
         url: "/api/files/12345678-1234-1234-1234-123456789012/gif.mp4",
@@ -119,6 +120,7 @@ describe("POST /api/convert", () => {
     const json = await res.json();
     expect(json.id).toBe("12345678-1234-1234-1234-123456789012");
     expect(json.sticker.width).toBe(512);
+    expect(json.sticker.trimmed).toBe(false);
     expect(json.gif.filename).toBe("gifsnap-gif-12345678.mp4");
     expect(json.gifImage.filename).toBe("gifsnap-animation-12345678.gif");
   });
@@ -327,7 +329,8 @@ describe("POST /api/telegram/webhook", () => {
         sizeBytes: 188972,
         width: 512,
         height: 512,
-        durationSec: 4.2,
+        durationSec: 6.4,
+        trimmed: true,
       },
       gif: {
         url: "",
@@ -367,7 +370,7 @@ describe("POST /api/telegram/webhook", () => {
       999,
       expect.any(Buffer),
       "gifsnap-sticker-12345678.webp",
-      expect.stringContaining("WhatsApp Sticker")
+      expect.stringContaining("Auto-trimmed to 6.4s")
     );
     expect(tgSendAnimationMock).toHaveBeenCalledWith(
       999,

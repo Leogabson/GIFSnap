@@ -9,6 +9,7 @@ export interface ArtifactData {
   width: number;
   height: number;
   durationSec: number;
+  trimmed?: boolean;
 }
 
 export interface ConversionResponseData {
@@ -172,6 +173,13 @@ export function ConversionResults({ result, onReset }: ConversionResultsProps) {
               </span>
             )}
           </div>
+
+          {result.sticker.trimmed && (
+            <p className="mb-4 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
+              Auto-trimmed to {result.sticker.durationSec}s to fit
+              WhatsApp&apos;s 500 KB limit
+            </p>
+          )}
 
           <div className="mt-auto flex items-center gap-2">
             <a
