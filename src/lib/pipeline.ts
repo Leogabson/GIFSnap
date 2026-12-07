@@ -16,12 +16,17 @@ export interface ConversionArtifactMeta {
   width: number;
   height: number;
   durationSec: number;
+  trimmed?: boolean;
+}
+
+export interface StickerArtifactMeta extends ConversionArtifactMeta {
+  trimmed: boolean;
 }
 
 export interface ConversionResult {
   id: string;
   sourceUrl: string;
-  sticker: ConversionArtifactMeta;
+  sticker: StickerArtifactMeta;
   gif: ConversionArtifactMeta;
   gifImage: ConversionArtifactMeta;
   stickerBuffer: Buffer;
@@ -117,11 +122,17 @@ export async function runConversionPipeline(
       );
     }
 
+    const sourceDurationSec =
+      mediaInfo.durationMs > 0 ? mediaInfo.durationMs / 1000 : undefined;
+
     let stickerResult;
     let gifResult;
     let gifImageResult;
     try {
-      stickerResult = await convertToWebPSticker(downloadedFilePath);
+      stickerResult = await convertToWebPSticker(
+        downloadedFilePath,
+        sourceDurationSec
+      );
       if (!stickerResult.validation.valid) {
         throw new AppError(
           "CONVERSION_FAILED",
@@ -145,6 +156,9 @@ export async function runConversionPipeline(
       mediaInfo.durationMs > 0
         ? Math.min(10, Number((mediaInfo.durationMs / 1000).toFixed(1)))
         : 0;
+    const stickerDurationSec = stickerResult.trimmed
+      ? stickerResult.finalDurationSec
+      : durationSec;
     const gifDims = computeGifDimensions(mediaInfo.width, mediaInfo.height);
     const gifImageDims = computeScaledDimensions(
       mediaInfo.width,
@@ -177,7 +191,8 @@ export async function runConversionPipeline(
         sizeBytes: stickerResult.stickerBuffer.length,
         width: stickerResult.validation.width,
         height: stickerResult.validation.height,
-        durationSec,
+        durationSec: stickerDurationSec,
+        trimmed: stickerResult.trimmed,
       },
       gif: {
         url: gifUrl,

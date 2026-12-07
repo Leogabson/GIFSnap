@@ -9,7 +9,7 @@ export default function Home() {
     config.TURNSTILE_SITE_KEY ?? config.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-zinc-50 text-zinc-900 dark:bg-[#090D0C] dark:text-zinc-50">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-zinc-50 text-zinc-900 dark:bg-[#090D0C] dark:text-zinc-50">
       {/* Subtle radial spotlight accent */}
       <div
         aria-hidden="true"

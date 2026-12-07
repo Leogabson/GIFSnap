@@ -88,11 +88,15 @@ export async function POST(req: NextRequest) {
       storeOutputs: false,
     });
 
+    const trimNote = result.sticker.trimmed
+      ? ` — Auto-trimmed to ${result.sticker.durationSec}s to fit WhatsApp's 500 KB limit.`
+      : "";
+
     await sendDocument(
       chatId,
       result.stickerBuffer,
       result.sticker.filename,
-      `WhatsApp Sticker (${result.sticker.width}x${result.sticker.height}, ${(result.sticker.sizeBytes / 1024).toFixed(1)} KB)`
+      `WhatsApp Sticker (${result.sticker.width}x${result.sticker.height}, ${(result.sticker.sizeBytes / 1024).toFixed(1)} KB)${trimNote}`
     );
 
     await sendAnimation(

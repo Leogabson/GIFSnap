@@ -15,6 +15,7 @@ export interface EncodeAttempt {
   q: number;
   fps: number;
   sizeBytes: number;
+  durationSec?: number;
 }
 
 export interface StickerConversionResult {
@@ -22,6 +23,8 @@ export interface StickerConversionResult {
   attempts: EncodeAttempt[];
   validation: WebPValidationResult;
   durationMs: number;
+  trimmed: boolean;
+  finalDurationSec: number;
 }
 
 export interface GifConversionResult {
@@ -148,6 +151,28 @@ export async function getFfmpegInfo(): Promise<FfmpegInfo> {
 // Tuned compression_level=4 for fast, efficient WebP encoding within Vercel's CPU budget
 const COMPRESSION_LEVEL = "4";
 
+export const TRIM_TARGET_BYTES = 490_000;
+export const TRIM_SAFETY_FACTOR = 0.92;
+export const MIN_STICKER_DURATION_SEC = 1.5;
+const MAX_TRIM_PASSES = 3;
+
+export function computeNextTrimDurationSec(
+  currentSec: number,
+  actualBytes: number
+): number {
+  if (actualBytes <= 0) return MIN_STICKER_DURATION_SEC;
+  return Math.max(
+    MIN_STICKER_DURATION_SEC,
+    Number(
+      (
+        currentSec *
+        (TRIM_TARGET_BYTES / actualBytes) *
+        TRIM_SAFETY_FACTOR
+      ).toFixed(1)
+    )
+  );
+}
+
 export const STICKER_ATTEMPT_PROFILES = [
   { q: 60, fps: 15 },
   { q: 40, fps: 10 },
@@ -156,7 +181,9 @@ export const STICKER_ATTEMPT_PROFILES = [
 ];
 
 export async function convertToWebPSticker(
-  inputVideoPath: string
+  inputVideoPath: string,
+  sourceDurationSec?: number,
+  runFfmpegFn: typeof runFfmpeg = runFfmpeg
 ): Promise<StickerConversionResult> {
   const startTime = Date.now();
   const attempts: EncodeAttempt[] = [];
@@ -165,8 +192,15 @@ export async function convertToWebPSticker(
     `gifsnap-sticker-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.webp`
   );
 
+  const initialCapSec =
+    sourceDurationSec && sourceDurationSec > 0
+      ? Math.min(Number(sourceDurationSec.toFixed(1)), 10)
+      : 10;
+
   let bestBuffer: Buffer | null = null;
   let bestValidation: WebPValidationResult | null = null;
+  let trimmed = false;
+  let finalDurationSec = initialCapSec;
 
   try {
     for (let i = 0; i < STICKER_ATTEMPT_PROFILES.length; i++) {
@@ -179,7 +213,7 @@ export async function convertToWebPSticker(
       const args = [
         "-y",
         "-t",
-        "10",
+        String(initialCapSec),
         "-i",
         inputVideoPath,
         "-vf",
@@ -198,15 +232,16 @@ export async function convertToWebPSticker(
         tempOutPath,
       ];
 
-      await runFfmpeg(args, 25_000);
+      await runFfmpegFn(args, 25_000);
 
-      const buffer = fs.readFileSync(tempOutPath);
+      const buffer = fs.readFileSync(/*turbopackIgnore: true*/ tempOutPath);
       const sizeBytes = buffer.length;
       attempts.push({
         attempt: attemptNum,
         q: profile.q,
         fps: profile.fps,
         sizeBytes,
+        durationSec: initialCapSec,
       });
 
       const validation = validateWebPSticker(buffer);
@@ -222,9 +257,80 @@ export async function convertToWebPSticker(
       bestValidation = validation;
     }
 
+    // Proportional duration-trim fallback if still over 500 KB
+    if (bestBuffer && bestBuffer.length > MAX_STICKER_SIZE_BYTES) {
+      let currentSec = initialCapSec;
+      let actualBytes = bestBuffer.length;
+      const trimProfile = { q: 35, fps: 10, compressionLevel: "6" };
+      const trimFilter = `fps=${trimProfile.fps},scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=yuva420p`;
+
+      for (let pass = 0; pass < MAX_TRIM_PASSES; pass++) {
+        if (currentSec <= MIN_STICKER_DURATION_SEC) {
+          break;
+        }
+
+        const nextSec = computeNextTrimDurationSec(currentSec, actualBytes);
+        if (nextSec >= currentSec) {
+          break;
+        }
+
+        const trimArgs = [
+          "-y",
+          "-t",
+          String(nextSec),
+          "-i",
+          inputVideoPath,
+          "-vf",
+          trimFilter,
+          "-c:v",
+          "libwebp",
+          "-loop",
+          "0",
+          "-lossless",
+          "0",
+          "-q:v",
+          String(trimProfile.q),
+          "-compression_level",
+          trimProfile.compressionLevel,
+          "-an",
+          tempOutPath,
+        ];
+
+        await runFfmpegFn(trimArgs, 25_000);
+
+        const buffer = fs.readFileSync(/*turbopackIgnore: true*/ tempOutPath);
+        const sizeBytes = buffer.length;
+        attempts.push({
+          attempt: attempts.length + 1,
+          q: trimProfile.q,
+          fps: trimProfile.fps,
+          sizeBytes,
+          durationSec: nextSec,
+        });
+
+        const validation = validateWebPSticker(buffer);
+        bestBuffer = buffer;
+        bestValidation = validation;
+        trimmed = true;
+        finalDurationSec = nextSec;
+        currentSec = nextSec;
+        actualBytes = sizeBytes;
+
+        if (validation.valid && sizeBytes <= MAX_STICKER_SIZE_BYTES) {
+          break;
+        }
+      }
+    }
+
     if (!bestBuffer || !bestValidation) {
       throw new Error(
         "No sticker was produced during ffmpeg encoding attempts"
+      );
+    }
+
+    if (bestBuffer.length > MAX_STICKER_SIZE_BYTES) {
+      throw new Error(
+        `Sticker exceeds WhatsApp 500 KB limit (${bestBuffer.length} bytes) even after trimming to ${finalDurationSec}s`
       );
     }
 
@@ -233,6 +339,8 @@ export async function convertToWebPSticker(
       attempts,
       validation: bestValidation,
       durationMs: Date.now() - startTime,
+      trimmed,
+      finalDurationSec,
     };
   } finally {
     if (fs.existsSync(/*turbopackIgnore: true*/ tempOutPath)) {
