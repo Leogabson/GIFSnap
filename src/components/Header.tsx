@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { TELEGRAM_BOT_URL } from "@/lib/constants";
 import { BrandLogo } from "./BrandLogo";
 
 const NAV_LINKS = [
@@ -70,7 +71,9 @@ export function Header() {
             </a>
           ))}
           <a
-            href="#telegram-bot"
+            href={TELEGRAM_BOT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="shrink-0 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
           >
             Telegram Bot
@@ -140,7 +143,9 @@ export function Header() {
               </a>
             ))}
             <a
-              href="#telegram-bot"
+              href={TELEGRAM_BOT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
               className="mt-1 inline-flex w-full items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
             >
